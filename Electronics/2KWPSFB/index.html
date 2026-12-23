@@ -157,7 +157,7 @@
           is capable of directly driving a decently sized gate, but the UCC27624 is faster and has more than twice the current pulse capability.
         </p>
 
-        <h2>DC-DC Converter Design</h2>
+        <h2>DC-DC Converter Design: Selecting the topology</h2>
 
         <p>
           Following the PFC, we need a DC-DC converter to provide isolation and drop the voltage down to the desired output voltage. 
@@ -239,11 +239,41 @@
           <img src="./img.png"/>
         </div>
 
+        <h2>DC-DC Converter Design: Setting up the converter</h2>
+
+        <p>
+          A number of control chips are available to make PSFB design realistic without the need of a microcontroller. For this I chose the 
+          <a href="https://www.ti.com/lit/ds/symlink/ucc28951.pdf?ts=1797922315180">UCC28951</a> by TI, also because of their excellent 
+          documentation and application examples. 
+        </p>
+
+        <p>
+          The input voltage of the converter should be 350-400V from the PFC, and output up to 80V. If we choose the maximum duty cycle under 
+          nominal operation to be around 70%, giving room for line voltage dipping and maximum output voltage potentially demanding a higher duty cycle,
+          we get a design transformer turns ratio of 3:1. Following the design recommendations from TI's documentation, peak output ripple was selected 
+          to be 20% of peak current, or 10 amps, and from this and the typical duty cycle around 30% at medium output voltage, we can choose our design 
+          transformer primary magnetizing inductance to be 1.6mH. We can also calculate the expected maximum secondary and primary RMS current, which works out to 
+          20A on the primary and 36A per secondary half. Peak currents are 22 and 55A respectively.
+        </p>
+
+        <p>
+          Typically, a PSFB converter with these power levels would be built with 600V superjunction MOSFETs, or similarly rated SiC FETs. These achieve the lowest
+          losses in this application. However, these devices are still pretty pricey, and I have had great results in other projects using field-stop IGBTs at 
+          frequencies over 200kHz. Standard TO-247 IGBTs are typically used up to 80kHz or so when hard-switching, and are around a third the price of similarly 
+          rated SJ MOSFETs. Field-stop IGBTs can achieve somewhat faster switching as they have a decreased turn-off current tail. I chose to use 
+          <a href="https://www.onsemi.com/pdf/datasheet/fga40t65shd-d.pdf">FGA40T65SHD</a> IGBTs as I had some extras leftover from a previous project, they are 
+          quite fast and handled hard-switching just fine well above 200kHz. These are 40A IGBTs, With a peak current of 22A there is plenty of headroom. At 20A with 
+          15V on the gate, there is roughly 1.5V across the IGBT when hot. When conducting 20A in reverse, the integrated fast-recovery diode has a voltage drop of 
+          roughly 2V. With the IGBTs conducting for a maximum of 50% of the switching cycle, we can expect a maximum conduction loss per IGBT of less than 20W, which 
+          is very managable. Switching losses should be minimized by the PSFB topology, however they will still be a significant source of heat at low powers especially, 
+          where ZVS turn-on can not be achieved.
+        </p>
+
 
         <section id="spacer"></section>
         <div class="div-line"></div>
 
-        <div class="footer">Page updated 9/5/2026.
+        <div class="footer">Page updated 12/22/2026.
           <a href="/">Back to homepage</a>
         </div>
 
